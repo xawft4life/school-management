@@ -1,5 +1,7 @@
 import { api } from './client';
+import { toPaged } from './client';
 import type {
+  AllocationRow,
   AttendanceEntryRow,
   AttendanceSummary,
   CalendarEvent,
@@ -10,14 +12,13 @@ import type {
   LoginResponse,
   MeResponse,
   NotificationRow,
-  Paged,
   PaymentRow,
   ResultRow,
+  ReversalRow,
   SchoolSettings,
   StudentProfileResponse,
   StudentRecord,
   StudentRow,
-  toPaged,
 } from './types';
 
 export interface ListParams {
