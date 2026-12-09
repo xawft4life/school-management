@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { InvoiceRow } from './types';
+import type { InvoiceRow, ResultRow } from './types';
 
 const unwrap = <T>(e: { data: T }) => e.data;
 
@@ -396,8 +396,13 @@ export const staffApi = {
   async teachingAssignments(id: string) {
     return unwrap<unknown>(await api.get(`/staff/${id}/teaching-assignments`));
   },
-  async roles(id: string) {
-    return unwrap<Array<RoleRef>>(await api.get(`/users/${id}/roles`).catch(() => [] as RoleRef[]));
+  async roles(userId: string) {
+    try {
+      const e = await api.get<{ userId: string; roles: Array<{ roleId: string; code: string; name: string; rank: number; isDefault: boolean }> }>(`/users/${userId}/roles`);
+      return e.data.roles.map((r) => ({ id: r.roleId, code: r.code, name: r.name, rank: r.rank, isDefault: r.isDefault }));
+    } catch {
+      return [] as RoleRef[];
+    }
   },
 };
 
@@ -405,6 +410,8 @@ export interface RoleRef {
   id: string;
   name: string;
   code?: string;
+  rank?: number;
+  isDefault?: boolean;
 }
 
 export const parentsApi = {
@@ -435,6 +442,13 @@ export interface PermissionRow {
   description?: string | null;
 }
 
+export interface RolePermissionRef {
+  id: string;
+  code: string;
+  name: string;
+  module: string;
+}
+
 export interface RoleRow {
   id: string;
   code: string;
@@ -442,9 +456,9 @@ export interface RoleRow {
   description?: string | null;
   rank: number;
   isSystem?: boolean;
+  isActive?: boolean;
   userCount?: number;
-  permissionCount?: number;
-  permissions?: string[];
+  permissions?: RolePermissionRef[];
 }
 
 export const rolesApi = {
@@ -467,10 +481,11 @@ export const rolesApi = {
     return unwrap<PermissionRow[]>(await api.get('/permissions'));
   },
   async rolePermissions(id: string) {
-    return unwrap<string[]>(await api.get(`/roles/${id}/permissions`).then((r) => (Array.isArray(r.data) ? r.data : (r.data as { permissions?: string[] }).permissions ?? [])));
+    const role = await rolesApi.get(id);
+    return (role.permissions ?? []).map((p) => p.code);
   },
-  async setRolePermissions(id: string, permissionIds: string[]) {
-    return unwrap<unknown>(await api.put(`/roles/${id}/permissions`, { permissionIds }));
+  async setRolePermissions(id: string, permissionCodes: string[]) {
+    return unwrap<unknown>(await api.put(`/roles/${id}/permissions`, { permissionCodes }));
   },
   async userRoles(userId: string) {
     return unwrap<RoleRef[]>(await api.get(`/users/${userId}/roles`));

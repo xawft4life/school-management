@@ -5,6 +5,7 @@ import type {
   AttendanceEntryRow,
   AttendanceSummary,
   CalendarEvent,
+  ClassMoveRow,
   DocumentRow,
   EnrollmentRow,
   FinancialSummary,
@@ -12,6 +13,7 @@ import type {
   LoginResponse,
   MeResponse,
   NotificationRow,
+  PaymentDetails,
   PaymentRow,
   ResultRow,
   ReversalRow,
@@ -20,6 +22,9 @@ import type {
   StudentRecord,
   StudentRow,
 } from './types';
+
+export * from './academics';
+export * from './resources';
 
 export interface ListParams {
   page?: number;
