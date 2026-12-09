@@ -62,6 +62,7 @@ export const qk = {
   parents: (params?: Record<string, unknown>) => ['parents', params ?? {}] as const,
   parent: (id: string) => ['parent', id] as const,
   parentChildren: (id: string) => ['parent', id, 'children'] as const,
+  meChildren: () => ['parent', 'me', 'children'] as const,
   roles: ['roles'] as const,
   role: (id: string) => ['role', id] as const,
   permissions: ['permissions'] as const,

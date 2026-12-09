@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Bell, CheckCheck } from 'lucide-react';
@@ -29,13 +29,20 @@ export function NotificationMenu() {
   });
 
   const listQuery = useQuery({
-    queryKey: qk.notifications.list({ limit: 8 }),
-    queryFn: () => notificationsApi.list({ limit: 8 }),
+    queryKey: qk.notifications(false),
+    queryFn: () => notificationsApi.list(false, 8),
     enabled: open,
   });
 
-  const markAll = notificationsApi.useMarkAllRead();
-  const markRead = notificationsApi.useMarkRead();
+  const queryClient = useQueryClient();
+  const markAll = useMutation({
+    mutationFn: () => notificationsApi.markAllRead(),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+  });
+  const markRead = useMutation({
+    mutationFn: (id: string) => notificationsApi.markRead(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+  });
 
   // Refresh count after returning from the notifications page.
   useEffect(() => {
@@ -43,7 +50,7 @@ export function NotificationMenu() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  const unread = countQuery.data ?? 0;
+  const unread = countQuery.data?.count ?? 0;
   const items = listQuery.data?.items ?? [];
 
   return (
