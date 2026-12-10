@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, toPaged } from './client';
 
 const unwrap = <T>(e: { data: T }) => e.data;
 
@@ -187,6 +187,66 @@ export const academicsApi = {
   },
 };
 
+/* ------------------------------ Enrollments ------------------------------ */
+
+export interface EnrollmentRow {
+  id: string;
+  studentId: string;
+  regNo?: string;
+  firstName?: string;
+  lastName?: string;
+  sessionId: string;
+  sessionName?: string;
+  classLevelId: string;
+  classLevelName?: string;
+  classId?: string | null;
+  classArm?: string | null;
+  status: 'PENDING_PLACEMENT' | 'ACTIVE' | 'ENDED';
+  startedAt?: string | null;
+  endedAt?: string | null;
+  endReason?: string | null;
+}
+
+export interface EnrollmentClassHistoryRow {
+  id: string;
+  fromClassId?: string | null;
+  toClassId?: string | null;
+  toClassArm?: string | null;
+  effectiveFromTermId?: string | null;
+  reason?: string | null;
+  changedAt?: string;
+}
+
+export const enrollmentsApi = {
+  async list(params: { page?: number; limit?: number; sessionId?: string; classLevelId?: string; classId?: string; studentId?: string; status?: string }) {
+    return toPaged<EnrollmentRow>(await api.get('/enrollments', { ...params }));
+  },
+  async get(id: string) {
+    return unwrap<EnrollmentRow>(await api.get(`/enrollments/${id}`));
+  },
+  async classHistory(id: string) {
+    return unwrap<EnrollmentClassHistoryRow[]>(await api.get(`/enrollments/${id}/class-history`));
+  },
+  async subjects(id: string) {
+    return unwrap<Array<{ id: string; subjectId: string; subjectName?: string }>>(await api.get(`/enrollments/${id}/subjects`));
+  },
+  async setSubjects(id: string, subjectIds: string[]) {
+    return unwrap<unknown>(await api.put(`/enrollments/${id}/subjects`, { subjectIds }));
+  },
+  async place(id: string, classId: string) {
+    return unwrap<unknown>(await api.post(`/enrollments/${id}/place`, { classId }));
+  },
+  async changeClass(id: string, input: { toClassId: string; effectiveFromTermId?: string; reason?: string }) {
+    return unwrap<unknown>(await api.post(`/enrollments/${id}/change-class`, input));
+  },
+  async withdraw(id: string, input: { endReason: 'WITHDRAWN' | 'TRANSFERRED'; endedAt?: string }) {
+    return unwrap<unknown>(await api.post(`/enrollments/${id}/withdraw`, input));
+  },
+  async complete(id: string, input: { endReason: 'GRADUATED' | 'PROMOTED' | 'REPEATED'; endedAt?: string }) {
+    return unwrap<unknown>(await api.post(`/enrollments/${id}/complete`, input));
+  },
+};
+
 /* ------------------------------ Attendance ------------------------------ */
 
 export interface AttendanceSessionRow {
@@ -195,17 +255,15 @@ export interface AttendanceSessionRow {
   termId: string;
   date: string;
   status?: 'DRAFT' | 'SUBMITTED' | 'LOCKED';
+  submittedAt?: string | null;
+  markedBy?: string | null;
   className?: string;
-  levelName?: string;
-  arm?: string;
-  presentCount?: number;
-  absentCount?: number;
-  totalEnrolled?: number;
 }
 
 export interface AttendanceEntry {
   id?: string;
   enrollmentId: string;
+  studentId?: string;
   status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
   reason?: string | null;
   remarks?: string | null;
@@ -213,17 +271,26 @@ export interface AttendanceEntry {
   regNo?: string;
 }
 
+export interface AttendanceSummary {
+  PRESENT: number;
+  ABSENT: number;
+  LATE: number;
+  EXCUSED: number;
+  total: number;
+}
+
 export const attendanceApi = {
-  async list(params: { classId?: string; termId?: string; dateFrom?: string; dateTo?: string }) {
-    return unwrap<AttendanceSessionRow[]>(await api.get('/attendance', { ...params }));
+  async list(params: { classId?: string; termId?: string; dateFrom?: string; dateTo?: string; page?: number; limit?: number }) {
+    return toPaged<AttendanceSessionRow>(await api.get('/attendance', { ...params }));
   },
   async createSession(input: { classId: string; termId: string; date: string }) {
     return unwrap<AttendanceSessionRow>(await api.post('/attendance/sessions', input));
   },
   async getSession(id: string) {
-    return unwrap<AttendanceSessionRow & { entries?: AttendanceEntry[] }>(
-      await api.get(`/attendance/sessions/${id}`, { include: 'entries' }),
-    );
+    return unwrap<AttendanceSessionRow>(await api.get(`/attendance/sessions/${id}`));
+  },
+  async entries(id: string) {
+    return unwrap<AttendanceEntry[]>(await api.get(`/attendance/sessions/${id}/entries`));
   },
   async saveEntries(id: string, entries: Array<{ enrollmentId: string; status: string; reason?: string; remarks?: string }>) {
     return unwrap<unknown>(await api.put(`/attendance/sessions/${id}/entries/bulk`, { entries }));
@@ -235,10 +302,17 @@ export const attendanceApi = {
     return unwrap<unknown>(await api.post(`/attendance/sessions/${id}/lock`));
   },
   async classSummary(id: string) {
-    return unwrap<unknown>(await api.get(`/attendance/classes/${id}/summary`));
+    return unwrap<{ PRESENT: number; ABSENT: number; LATE: number; EXCUSED: number; registers: number }>(
+      await api.get(`/attendance/classes/${id}/summary`),
+    );
   },
   async studentSummary(id: string) {
-    return unwrap<unknown>(await api.get(`/attendance/students/${id}/summary`));
+    return unwrap<AttendanceSummary>(await api.get(`/attendance/students/${id}/summary`));
+  },
+  async studentAttendance(id: string) {
+    return unwrap<Array<{ id: string; date: string; status: string; reason?: string | null; className?: string }>>(
+      await api.get(`/attendance/students/${id}`),
+    );
   },
 };
 
@@ -268,6 +342,8 @@ export interface ClassSubjectTeacherRow {
   subjectName?: string;
   staffId?: string;
   staffName?: string;
+  startDate?: string | null;
+  endDate?: string | null;
 }
 
 export const lessonNotesApi = {
