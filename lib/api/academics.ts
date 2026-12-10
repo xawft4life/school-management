@@ -290,7 +290,11 @@ export const lessonNotesApi = {
     return unwrap<LessonNoteRow>(await api.post(`/lesson-notes/${id}/return`, { note }));
   },
   async myAssignments() {
-    return unwrap<ClassSubjectTeacherRow[]>(await api.get('/staff/me/teaching-assignments').catch(() => unwrap<ClassSubjectTeacherRow[]>(await api.get('/classes/0/subject-teachers'))));
+    try {
+      return unwrap<ClassSubjectTeacherRow[]>(await api.get('/staff/me/teaching-assignments'));
+    } catch {
+      return [] as ClassSubjectTeacherRow[];
+    }
   },
 };
 

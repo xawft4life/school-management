@@ -1,6 +1,7 @@
 'use client';
 
-import { use, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { use } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';

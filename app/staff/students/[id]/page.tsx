@@ -323,7 +323,7 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {guardians.data.map((g) => (
-                <Card key={g.id}>
+                <Card key={g.parentId}>
                   <CardContent className="space-y-2 p-5 text-sm">
                     <div className="flex items-center justify-between">
                       <p className="font-medium">{`${g.firstName} ${g.lastName}`}</p>

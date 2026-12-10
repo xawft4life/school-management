@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 interface StateLayoutProps {
   icon?: ReactNode;
-  title: string;
+  title?: string;
   description?: string;
   action?: ReactNode;
   className?: string;
@@ -18,7 +18,7 @@ function StateLayout({ icon, title, description, action, className }: StateLayou
     <div className={`flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed py-14 px-6 text-center ${className ?? ''}`}>
       {icon}
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-foreground">{title}</p>
+        <p className="text-sm font-semibold text-foreground">{title ?? 'Nothing here yet'}</p>
         {description ? <p className="mx-auto max-w-sm text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {action}
@@ -37,7 +37,7 @@ export function EmptyState({ title, description, action }: Omit<StateLayoutProps
   );
 }
 
-export function ErrorState({ title = 'Something went wrong', description, action }: Omit<StateLayoutProps, 'icon' | 'className'>) {
+export function ErrorState({ title, description, action }: Omit<StateLayoutProps, 'icon' | 'className'>) {
   return (
     <StateLayout
       icon={<AlertCircle className="h-8 w-8 text-destructive/70" aria-hidden />}

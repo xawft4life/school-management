@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 interface StatCardProps {
   label: string;
-  value: string | number | undefined | null;
+  value: React.ReactNode;
   icon?: LucideIcon;
   hint?: string;
   loading?: boolean;

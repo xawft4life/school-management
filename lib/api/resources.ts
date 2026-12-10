@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, toPaged } from './client';
 import type { InvoiceRow, ResultRow } from './types';
 
 const unwrap = <T>(e: { data: T }) => e.data;
@@ -344,6 +344,7 @@ export const promotionsApi = {
 
 export interface StaffRow {
   id: string;
+  staffNo?: string | null;
   userId?: string | null;
   firstName: string;
   lastName: string;
@@ -354,8 +355,27 @@ export interface StaffRow {
   departmentName?: string | null;
   phone?: string | null;
   email?: string | null;
+  photoKey?: string | null;
   status?: 'ACTIVE' | 'ON_LEAVE' | 'RESIGNED';
   dateJoined?: string | null;
+  createdAt?: string;
+}
+
+export interface StaffAssignmentRow {
+  id: string;
+  classId: string;
+  subjectId?: string;
+  sessionId?: string;
+  isPrimary?: boolean;
+  startDate?: string | null;
+  endDate?: string | null;
+  className?: string;
+  arm?: string;
+}
+
+export interface StaffAssignmentsResponse {
+  subjectAssignments: StaffAssignmentRow[];
+  classAssignments: StaffAssignmentRow[];
 }
 
 export interface ParentRow {
@@ -372,29 +392,29 @@ export interface ParentRow {
 }
 
 export const staffApi = {
-  async list(params: { status?: string; type?: string; designation?: string; departmentId?: string; search?: string }) {
-    return unwrap<StaffRow[]>(await api.get('/staff', { ...params }));
+  async list(params: { status?: string; type?: string; designation?: string; departmentId?: string; search?: string; page?: number; limit?: number }) {
+    return toPaged<StaffRow>(await api.get('/staff', { ...params }));
   },
   async get(id: string) {
     return unwrap<StaffRow>(await api.get(`/staff/${id}`));
   },
   async create(input: Record<string, unknown>) {
-    return unwrap<StaffRow>(await api.post('/staff', input));
+    return unwrap<StaffRow & { temporaryPassword?: string | null }>(await api.post('/staff', input));
   },
   async update(id: string, input: Record<string, unknown>) {
     return unwrap<StaffRow>(await api.patch(`/staff/${id}`, input));
   },
-  async setStatus(id: string, status: string) {
-    return unwrap<unknown>(await api.patch(`/staff/${id}/status`, { status }));
+  async setStatus(id: string, status: 'ACTIVE' | 'ON_LEAVE' | 'RESIGNED') {
+    return unwrap<{ id: string; status: string }>(await api.patch(`/staff/${id}/status`, { status }));
   },
   async profile(id: string) {
-    return unwrap<Record<string, unknown>>(await api.get(`/staff/${id}/profile`));
+    return unwrap<StaffRow & StaffAssignmentsResponse>(await api.get(`/staff/${id}/profile`));
   },
   async assignments(id: string) {
-    return unwrap<unknown>(await api.get(`/staff/${id}/assignments`));
+    return unwrap<StaffAssignmentsResponse>(await api.get(`/staff/${id}/assignments`));
   },
   async teachingAssignments(id: string) {
-    return unwrap<unknown>(await api.get(`/staff/${id}/teaching-assignments`));
+    return unwrap<StaffAssignmentsResponse>(await api.get(`/staff/${id}/teaching-assignments`));
   },
   async roles(userId: string) {
     try {

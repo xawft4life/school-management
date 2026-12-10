@@ -64,7 +64,7 @@ export default function StaffDashboardPage() {
 
   const principal = isPrincipalLevel ? (dash as unknown as PrincipalData | undefined) : undefined;
   const bursar = isBursar
-    ? (dash as unknown as { term: { id: string; name: string } | null; invoices: { unpaid: number; partPaid: number; paid: number; byStatus: Array<{ status: string; count: number }> } | undefined })
+    ? (dash as unknown as { term: { id: string; name: string } | null; invoices: { unpaid: number; partPaid: number; paid: number; byStatus: Array<{ status: string; count: number }> } })
     : undefined;
   const teacher = isTeacher
     ? (dash as unknown as { session: { id: string; name: string } | null; assignedClasses: Array<{ assignmentId: string; classId: string; isPrimary: boolean }> } | undefined)

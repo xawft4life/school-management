@@ -37,7 +37,7 @@ export function StaffPortalLayout({ children }: { children: React.ReactNode }) {
     queryKey: ['academic-sessions', 'current'],
     queryFn: () => academicsApi.listSessions(),
     staleTime: 5 * 60_000,
-    select: (data) => data.find((s) => s.status === 'CURRENT') ?? null,
+    select: (data) => data.find((s) => s.isCurrent) ?? null,
   });
 
   const session = currentQuery.data;

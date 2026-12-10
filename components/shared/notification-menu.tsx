@@ -23,7 +23,7 @@ export function NotificationMenu() {
   const [open, setOpen] = useState(false);
 
   const countQuery = useQuery({
-    queryKey: qk.notifications.unreadCount(),
+    queryKey: qk.unreadCount,
     queryFn: () => notificationsApi.unreadCount(),
     refetchInterval: 60_000,
   });
