@@ -15,7 +15,8 @@ import { FilterSelect, FilterBar } from '@/components/shared/filter-bar';
 import { LoadingCards, ErrorStateWithRetry, EmptyState } from '@/components/shared/states';
 import { PermissionGate } from '@/components/shared/permission-gate';
 import { useAuth } from '@/components/auth-provider';
-import { staffApi, academicsApi } from '@/lib/api/academics';
+import { academicsApi } from '@/lib/api/academics';
+import { staffApi } from '@/lib/api/resources';
 import type { StaffRow } from '@/lib/api/resources';
 import { qk } from '@/lib/query-keys';
 import { titleCase } from '@/lib/format';
@@ -150,7 +151,6 @@ export default function StaffDirectoryPage() {
         <ErrorStateWithRetry onRetry={() => listQuery.refetch()} />
       ) : rows.length === 0 ? (
         <EmptyState
-          icon={<UsersRound className="h-8 w-8 text-muted-foreground/60" aria-hidden />}
           title="No staff found"
           description="No staff members match the current search or filters."
         />
